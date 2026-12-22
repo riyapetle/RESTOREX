@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment files — never commit real secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Test coverage
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+resp.json
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

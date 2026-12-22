@@ -1,0 +1,347 @@
+/* index.css — global stylesheet and the RESTOREX design system.
+   Tailwind v4 entry: every colour, radius and font the app uses is a token
+   here, so a page never hardcodes a hex value. Two extra layers below the
+   utilities: base element defaults and the print stylesheet used by the
+   Reports page ("Export report as PDF" → browser Save as PDF). */
+@import "tailwindcss";
+
+@theme {
+  /* surfaces — dark navy, three elevations */
+  --color-ink: #070b14;        /* page background */
+  --color-surface: #0f172a;    /* cards, panels */
+  --color-elevated: #16213b;   /* hover / nested panels */
+  --color-line: #1e293b;       /* hairline borders */
+
+  /* brand — blue primary, cyan secondary accent */
+  --color-brand: #3b82f6;
+  --color-brand-strong: #2563eb;
+  --color-accent: #22d3ee;
+
+  /* text */
+  --color-fog: #e2e8f0;        /* primary text */
+  --color-muted: #94a3b8;      /* secondary text */
+  --color-faint: #64748b;      /* tertiary text, table headers */
+
+  /* status */
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
+  --color-fail: #f87171;
+  --color-crit: #fb7185;
+
+  --font-display: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --radius-card: 12px;
+  --radius-btn: 8px;
+
+  --shadow-card: 0 1px 2px rgb(2 6 23 / 0.4), 0 8px 24px -12px rgb(2 6 23 / 0.6);
+  --shadow-pop: 0 24px 60px -20px rgb(2 6 23 / 0.85);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+:root {
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 48px;
+
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-display);
+  /* two very low-alpha radial washes = the "subtle gradient" backdrop;
+     fixed so it does not scroll with long pages */
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(1100px 620px at 100% -8%, rgb(37 99 235 / 0.16), transparent 62%),
+    radial-gradient(900px 520px at -10% 8%, rgb(34 211 238 / 0.07), transparent 60%);
+  background-attachment: fixed;
+  color: var(--color-fog);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* select options render with the OS palette unless told otherwise */
+option {
+  background-color: var(--color-surface);
+  color: var(--color-fog);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #24334d;
+  border-radius: 999px;
+  border: 2px solid var(--color-ink);
+}
+::-webkit-scrollbar-thumb:hover { background: #33456a; }
+
+/* Recharts draws an empty focus rectangle on every hover — silence it. */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* ---- card ---------------------------------------------------------------- */
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* faint blue wash used on KPI tiles only — never on body copy panels */
+.card-accent {
+  background-image: linear-gradient(135deg, rgb(59 130 246 / 0.13), rgb(15 23 42 / 0) 55%);
+}
+
+/* ---- buttons ------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  padding: 9px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background-image: linear-gradient(180deg, var(--color-brand), var(--color-brand-strong));
+  color: #fff;
+  box-shadow: 0 6px 18px -8px rgb(37 99 235 / 0.8);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
+.btn-ghost {
+  background-color: rgb(148 163 184 / 0.06);
+  border-color: var(--color-line);
+  color: var(--color-fog);
+}
+.btn-ghost:hover:not(:disabled) {
+  background-color: rgb(148 163 184 / 0.13);
+  border-color: #33456a;
+}
+
+.btn-danger {
+  background-color: rgb(248 113 113 / 0.12);
+  border-color: rgb(248 113 113 / 0.4);
+  color: var(--color-fail);
+}
+.btn-danger:hover:not(:disabled) { background-color: rgb(248 113 113 / 0.22); }
+
+.btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+.btn-icon { padding: 7px; }
+
+/* row action buttons (tables and list rows) — icon only, always labelled */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-btn);
+  border: 1px solid transparent;
+  color: var(--color-muted);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.icon-btn:hover { background-color: rgb(148 163 184 / 0.13); color: var(--color-fog); }
+.icon-btn:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.icon-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.icon-btn-danger { color: var(--color-faint); }
+.icon-btn-danger:hover {
+  background-color: rgb(248 113 113 / 0.16);
+  border-color: rgb(248 113 113 / 0.4);
+  color: var(--color-fail);
+}
+
+/* ---- form controls ------------------------------------------------------- */
+.input {
+  width: 100%;
+  background-color: #0b1424;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-btn);
+  padding: 9px 12px;
+  font-size: 0.875rem;
+  color: var(--color-fog);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input::placeholder { color: var(--color-faint); }
+.input:hover:not(:disabled) { border-color: #33456a; }
+.input:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.18);
+  outline: none;
+}
+.input:disabled { opacity: 0.6; cursor: not-allowed; }
+.input-invalid { border-color: rgb(248 113 113 / 0.65); }
+
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+
+/* ---- table --------------------------------------------------------------- */
+.table-head {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+  text-align: left;
+  padding: 10px var(--s2);
+  white-space: nowrap;
+}
+
+.table-row {
+  border-top: 1px solid var(--color-line);
+  transition: background-color 0.15s ease;
+}
+.table-row:hover { background-color: rgb(148 163 184 / 0.05); }
+
+/* ---- animation ----------------------------------------------------------- */
+@keyframes restorex-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade { animation: restorex-fade 0.22s ease both; }
+
+@keyframes restorex-shimmer {
+  0% { background-position: -420px 0; }
+  100% { background-position: 420px 0; }
+}
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #101a2e 25%, #1a2740 50%, #101a2e 75%);
+  background-size: 420px 100%;
+  animation: restorex-shimmer 1.3s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- print (Reports → Export report as PDF) -------------------------------
+   Only .print-sheet is on the page when printing: the shell chrome, the
+   sidebar and every control disappear, the sheet re-renders on plain white
+   with dark ink so the PDF is legible and small. */
+.print-sheet { display: none; }
+/* the sheet must also be readable on screen, before and after printing */
+.print-sheet.on-screen { display: block; }
+
+@media print {
+  @page { size: A4; margin: 14mm 13mm; }
+
+  body {
+    background: #fff !important;
+    color: #0b1220 !important;
+  }
+
+  .no-print { display: none !important; }
+  .print-sheet { display: block; }
+
+  /* the sheet sits in the page container: drop the dark card skin and the
+     width cap so it fills the A4 text area instead of a dark inset box */
+  main { max-width: none !important; padding: 0 !important; }
+  .print-sheet.card,
+  .print-sheet.card-accent {
+    background: #fff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  /* the dark-theme ink utilities used inside the sheet, mapped to print ink */
+  .print-sheet .text-fog { color: #0b1220 !important; }
+  .print-sheet .text-muted,
+  .print-sheet .text-faint { color: #334155 !important; }
+  .print-sheet .text-brand { color: #1d4ed8 !important; }
+  .print-sheet .text-ok { color: #15803d !important; }
+  .print-sheet .text-warn { color: #a16207 !important; }
+  .print-sheet .text-fail,
+  .print-sheet .text-crit { color: #b91c1c !important; }
+  .print-sheet .border-line { border-color: #cbd5e1 !important; }
+
+  .print-sheet {
+    font-size: 11px;
+    line-height: 1.45;
+    color: #0b1220;
+  }
+  .print-sheet h1 { font-size: 19px; }
+  .print-sheet h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #1e3a8a;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin: 18px 0 8px;
+  }
+  .print-sheet table { width: 100%; border-collapse: collapse; }
+  .print-sheet th,
+  .print-sheet td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .print-sheet th {
+    background: #eef2f9;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .print-sheet .print-band {
+    background: #f8fafc;
+    border-left: 3px solid #1d4ed8;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+  }
+  .print-sheet .avoid-break { break-inside: avoid; }
+}
